@@ -1,0 +1,11 @@
+numpy
+pandas
+matplotlib
+scikit-learn
+opencv-python
+onnxruntime
+pillow
+pytest
+# for training the models:
+torch
+torchvision

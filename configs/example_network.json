@@ -1,0 +1,13 @@
+{
+  "_note": "Illustrative test network. Coordinates are approximate placeholders around Kigali, not surveyed positions; officers are fictional test entries.",
+  "junctions": [
+    {"id": "rwandex", "name": "Rwandex junction", "lat": -1.9640, "lon": 30.0800},
+    {"id": "junction_up", "name": "Upstream junction (example)", "lat": -1.9600, "lon": 30.0850},
+    {"id": "junction_near", "name": "Nearby junction (example)", "lat": -1.9680, "lon": 30.0760}
+  ],
+  "links": [["junction_up", "rwandex"], ["rwandex", "junction_near"]],
+  "officers": [
+    {"id": "officer_1", "name": "Officer 1 (test)", "lat": -1.9600, "lon": 30.0850, "post": "junction_up"},
+    {"id": "officer_2", "name": "Officer 2 (test)", "lat": -1.9680, "lon": 30.0760, "post": "junction_near"}
+  ]
+}

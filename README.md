@@ -8,7 +8,7 @@ OPENJUNCTION proposes an image-based system that classifies visible traffic cond
 
 **[Open the interactive website](https://Mdola73.github.io/openjunction/)** · **Project code: A09**
 
-This repository contains a responsive, interactive website and the project's technical documentation. The website demonstrates the intended user experience; it does not run a trained congestion classifier.
+This repository contains a working detection-and-alert prototype, the training and evaluation code for the planned model study, a responsive interactive website and the project's technical documentation. The website demonstrates the intended user experience; it does not run a trained congestion classifier.
 
 - Explore an illustrative traffic-network overview and three selectable scenarios.
 - Preview JPG, PNG, or WebP images locally in the browser (up to 10 MB).
@@ -17,6 +17,49 @@ This repository contains a responsive, interactive website and the project's tec
 - Read the research plan and access the original project documents.
 
 **Uploaded images are previewed only.** They are not transmitted to a server or assigned fabricated predictions. Scenario scores are fixed illustrative values, not measured model outputs. No dataset, trained checkpoint, or research performance results are included.
+
+## What's new: a working prototype
+
+OpenJunction now runs end to end on real Kigali footage: a phone video from Rwandex junction goes through vehicle detection and a congestion level, and comes out as an alert for the nearest free traffic officer, with a warning to the junction upstream.
+
+![Prototype](prototype/results/shot_alert.png)
+
+- **[prototype/](prototype/)**: detection and demo-video scripts, with the Rwandex field-test results and what they taught us.
+- **[openjunction/](openjunction/)**: the Python package with leakage-safe clip splits, frame extraction, the compact CNN and MobileNetV2 models, the training loop, the 36-run experiment runner, evaluation, and the alert engine, dispatch and feedback loop.
+- **[tests/](tests/)**: 13 automated tests for splits, metrics, alerts and dispatch.
+- **[PROGRESS.md](PROGRESS.md)**: what has been done, what's in progress and what comes next.
+
+## Repository layout
+
+| Path | Contents |
+| --- | --- |
+| `prototype/` | Field-test scripts (`detect.py`, `demo_video.py`), results and demo video |
+| `openjunction/dataprep/` | Clip-level stratified splits, nested 25/50/100% training budgets, frame extraction, PyTorch dataset |
+| `openjunction/models.py`, `train.py`, `run_experiments.py` | Compact CNN, frozen and fine-tuned MobileNetV2, training with early stopping on validation macro F1, the 36-run grid |
+| `openjunction/metrics.py`, `analyze.py` | Frame and clip-level macro F1, per-class results, confusion matrix, light/heavy swaps, data-budget chart |
+| `openjunction/alerts/` | Alert engine (sustained-heavy rule, clearing, cooldown), officer dispatch, upstream warnings, feedback-to-labels |
+| `openjunction/replay.py` | Replays detection results through the alert engine |
+| `configs/` | Example junction network and dataset manifest |
+| `docs/business/` | Business model, cost model and ideation documents |
+| `website/` | Interactive web prototype (GitHub Pages) |
+
+## Quick start
+
+```sh
+pip install -r requirements.txt
+python -m pytest tests                       # splits, metrics, alerts, dispatch
+python -m openjunction.replay prototype/results/detections_rwandex.csv \
+    --network configs/example_network.json --junction rwandex --switch 19 --raise-after 1
+```
+
+Training the models needs PyTorch and torchvision, plus the labelled clips listed in a manifest (`configs/manifest_example.csv` shows the format):
+
+```sh
+python -m openjunction.dataprep.splits manifest.csv --out splits.json
+python -m openjunction.dataprep.frames manifest.csv splits.json --out frames
+python -m openjunction.run_experiments --frames frames --splits splits.json --out runs
+python -m openjunction.analyze runs/results.csv --out runs/data_budget.png
+```
 
 ## Start here
 
@@ -63,9 +106,9 @@ Numerical settings in the methodology are proposed choices requiring confirmatio
 
 ## Scope and next steps
 
-The planned classifier recognizes visually defined traffic states. It does not directly measure vehicle speed, queue length, or intersection delay, and it does not control traffic signals. Evaluation on the proposed benchmark would not establish performance on Kigali intersections or unseen cameras.
+The planned classifier recognizes visually defined traffic states. It does not directly measure vehicle speed, queue length, or intersection delay. Phase 1 alerts officers and does not control traffic signals; adaptive signal timing is planned for phase 2, to be tested in simulation first. Evaluation on the proposed benchmark would not establish performance on Kigali intersections or unseen cameras.
 
-Next implementation steps are to confirm dataset access and labels, implement the documented protocol, train and evaluate the models, and connect this interface to a validated checkpoint. Claims about real-time performance or traffic-flow improvements require separate measurements.
+The documented protocol is now implemented in `openjunction/` but has not yet been run: no trained checkpoint or results exist yet. Next steps are to confirm dataset access and labels, run the 36-run study, collect and label ground-level Kigali footage, and connect the interface to a validated checkpoint. Claims about real-time performance or traffic-flow improvements require separate measurements.
 
 ## MVP review
 
@@ -73,4 +116,4 @@ The [Open Gate Entrepreneurship Summit submission form](https://tally.so/r/xVj2y
 
 ## Development disclosure
 
-The website and reviewer guide were developed with AI assistance from the supplied literature review and methodology. The original documents remain unchanged. The map and traffic scenes are schematic illustrations, not actual camera imagery or geographic maps. The methodology is prospective and its proposed settings require confirmation before training.
+The website, reviewer guide, prototype scripts and Python package were developed with AI assistance from the supplied literature review and methodology. The field footage was filmed by the team. The original documents remain unchanged. The map and traffic scenes are schematic illustrations, not actual camera imagery or geographic maps. The methodology is prospective and its proposed settings require confirmation before training.

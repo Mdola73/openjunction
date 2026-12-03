@@ -34,3 +34,7 @@ tmp/
 .DS_Store
 Thumbs.db
 ~$*
+
+# Experiment runs and extracted frames
+runs/
+frames/
